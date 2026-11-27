@@ -16,7 +16,7 @@ knit: (function(input_file, encoding) {
 
 # Introduction
 
-The CITE-seq dataset by [Hao.et al. 2021](https://doi.org/10.1016/j.cell.2021.04.048) characterizes human PBMCs with scRNA-seq paired with antibody-derived tags (ADT) for a panel of >200 antibodies. This demo illustrates how the [scGate package](https://github.com/carmonalab/scGate) can be applied to isolate target cell type populations from blood.....
+The CITE-seq dataset by [Hao.et al. 2021](https://doi.org/10.1016/j.cell.2021.04.048) characterizes human PBMCs with scRNA-seq paired with antibody-derived tags (ADT) for a panel of >200 antibodies. This demo illustrates how the [scGate package](https://github.com/carmonalab/scGate) can be applied to isolate target cell type populations from blood.
 
 ```{r, message=F, warning=F,results=F}
 renv::restore()
@@ -37,12 +37,14 @@ data.path <- sprintf("%s/pbmc_multimodal.downsampled20k.seurat.rds", ddir)
 
 if (!file.exists(data.path)) {
     dir.create(ddir)
-    dataUrl <- "https://www.dropbox.com/s/akzu3hp4uz2mpkv/pbmc_multimodal.downsampled20k.seurat.rds?dl=1"
+    dataUrl <- "https://ndownloader.figshare.com/files/60037946"
     download.file(dataUrl, data.path)
 }
 
 seu <- readRDS(data.path)
 ```
+
+# scGate multi-classifier
 
 Get prediction model for PBMC
 ```{r}
@@ -52,30 +54,22 @@ pbmc.predictor <- models.DB$human$PBMC
 ```
 Apply prediction model to query dataset
 ```{r}
-seu <- scGate(seu, model = pbmc.predictor, ncores = 8)
+seu <- scGate(seu, model = pbmc.predictor, ncores = 8, verbose = T)
 ```
-View results
+# Results vs. ground truth
+
 ```{r}
 palette <- c(brewer.pal(12,"Paired"), brewer.pal(12, "Set3"), brewer.pal(8, "Set2"))
 
-DimPlot(seu, reduction = "wnn.umap", group.by = "scGate_multi", label=T, cols = palette) + theme(aspect.ratio = 1)
-DimPlot(seu, reduction = "wnn.umap", group.by = "celltype.l1", label=T, cols = palette) + theme(aspect.ratio = 1)
-DimPlot(seu, reduction = "wnn.umap", group.by = "celltype.l2", label=T, cols = palette) + NoLegend() + theme(aspect.ratio = 1)
+a <- DimPlot(seu, reduction = "wnn.umap", group.by = "scGate_multi", label=T, cols = palette) + theme(aspect.ratio = 1)
+a
 ```
 
-```{r fig.height=7}
-FeaturePlot(seu, reduction = "wnn.umap",  features = c("TRGC1","TRGC2","TRDC","TRDV1","TRAC","TRDV3"), ncol=3) &
-  theme(aspect.ratio = 1)
-FeaturePlot(seu, reduction = "wnn.umap",  features = c("SMIM24","CD34","ITGA2B","PPBP","PF4"), ncol=3) &
-  theme(aspect.ratio = 1)
-```
+How does it compare to the manually annotated ground truth?
 
-```{r fig.height=15}
-uscores <- grep("_UCell", colnames(seu[[]]), value=T)
+```{r fig.width=10}
+b <- DimPlot(seu, reduction = "wnn.umap", group.by = "celltype.l1", label=T, cols = palette) + theme(aspect.ratio = 1)
 
-sub <- subset(seu, subset=celltype.l2 == "Platelet")
-
-VlnPlot(sub, features = uscores, pt.size=0, ncol=7) &
-  theme(aspect.ratio = 1)
+a | b
 ```
 

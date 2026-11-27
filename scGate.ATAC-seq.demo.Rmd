@@ -48,13 +48,25 @@ library(Seurat)
 library(biovizBase)
 library(Signac)
 library(EnsDb.Hsapiens.v86)
+library(hdf5r)
+
+library(GenomeInfoDb)
+library(GenomicRanges)
 ```
 
 # Load multi-modal data
 
 First we will load the data for this demo, and store it in a Seurat object with two assays: one for gene expression data, the second for ATAC-seq data.
 
-For more information on the generation of 'ChromatinAssay' objects refer to the [Signac - getting started](https://satijalab.org/signac/articles/pbmc_vignette.html) vignette.
+For more information on the generation of 'ChromatinAssay' objects refer to the [Signac - getting started](https://stuartlab.org/signac/articles/pbmc_multiomic) vignette.
+
+```{bash, eval=FALSE, echo=TRUE}
+mkdir -p data
+
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi
+```
 
 ```{r,warning=F,collapse =T,message =F}
 #Before you begin, download and save the input data to the 'data/' folder
@@ -73,7 +85,7 @@ pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = "^MT-")
 
 # Add in the ATAC-seq data
 grange.counts <- StringToGRanges(rownames(atac_counts), sep = c(":", "-"))
-grange.use <- seqnames(grange.counts) %in% standardChromosomes(grange.counts)
+grange.use <- seqnames(grange.counts) %in% GenomeInfoDb::standardChromosomes(grange.counts)
 atac_counts <- atac_counts[as.vector(grange.use), ]
 annotations <- GetGRangesFromEnsDb(ensdb = EnsDb.Hsapiens.v86)
 
