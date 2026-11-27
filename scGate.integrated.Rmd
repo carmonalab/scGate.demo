@@ -33,6 +33,7 @@ if (!require("harmony", quietly = TRUE))
   install.packages("harmony")
 
 #Packages from GitHub
+
 if (!require('satijalab/seurat-data', quietly = TRUE))
   remotes::install_github('satijalab/seurat-data')
 
@@ -207,8 +208,8 @@ The repository for scGate gating moels is at: [scGate models repository](https:/
 
 # References
 
-Ding, Jiarui, et al. **"Systematic comparison of single-cell and single-nucleus RNA-sequencing methods."** *Nature biotechnology* 38.6 (2020): 737-746.
+Ding, J. et al. **"Systematic comparison of single-cell and single-nucleus RNA-sequencing methods."** *Nature biotechnology* 38.6 (2020): 737-746.
 
-Andreatta, Massimo, and Santiago J. Carmona. **"STACAS: Sub-Type Anchor Correction for Alignment in Seurat to integrate single-cell RNA-seq data."** *Bioinformatics* 37.6 (2021): 882-884.
+Andreatta, M. and Carmona S.J.. **"STACAS: Sub-Type Anchor Correction for Alignment in Seurat to integrate single-cell RNA-seq data."** *Bioinformatics* 37.6 (2021): 882-884.
 
-Korsunsky, Ilya, et al. **"Fast, sensitive and accurate integration of single-cell data with Harmony."** *Nature methods* 16.12 (2019): 1289-1296.
+Korsunsky, I. et al. **"Fast, sensitive and accurate integration of single-cell data with Harmony."** *Nature methods* 16.12 (2019): 1289-1296.

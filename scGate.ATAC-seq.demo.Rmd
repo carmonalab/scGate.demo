@@ -18,15 +18,17 @@ knit: (function(input_file, encoding) {
 
 This vignette illustrates the application of [scGate](https://github.com/carmonalab/scGate) to isolate different **target cell populations** from scATAC-seq data. 
 
-For this demo, we will use a multi-modal dataset of paired ATAC and gene expression sequencing for human PBMCs, sequenced by 10x Chromium single-cell multi-ome technology. The data can be obtained directly from the 10x website: [single-cell-multiome-atac-gex](https://support.10xgenomics.com/single-cell-multiome-atac-gex/datasets/1.0.0/pbmc_granulocyte_sorted_10k?).
+For this demo, we will use a multi-modal dataset of paired ATAC and gene expression sequencing for human PBMCs, sequenced by 10x Chromium single-cell multi-ome technology. The data can be obtained directly from the 10x website: [single-cell-multiome-atac-gex](https://cf.10xgenomics.com/samples/cell-arc/2.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_web_summary.html).
 
 Make sure you download the following files (and save them to the ./data/ folder):
 
-* pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5
+```{bash, eval=FALSE, echo=TRUE}
+mkdir -p data
 
-* pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz
-
-* pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz
+wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi
+```
 
 To translate chromatin accessibility into per-gene measurements, we will apply the simple but effective approach implemented in [Signac](https://github.com/timoast/signac), which calculates **'Gene activity'** values by proximity of accessible peaks to gene body in terms of genomic coordinates. Other methods exists to infer per-gene counts from chromatic accessibility, and can be applied in the same manner as a pre-processing step to scGate.
 
@@ -45,8 +47,10 @@ library(stringr)
 library(patchwork)
 
 library(Seurat)
+library(hdf5r)  # required by Read10X_h5()
 library(biovizBase)
 library(Signac)
+library(GenomeInfoDb)  # standardChromosomes(), seqlevelsStyle(); no longer attached by GenomicRanges since Bioconductor 3.22
 library(EnsDb.Hsapiens.v86)
 library(hdf5r)
 
@@ -59,14 +63,6 @@ library(GenomicRanges)
 First we will load the data for this demo, and store it in a Seurat object with two assays: one for gene expression data, the second for ATAC-seq data.
 
 For more information on the generation of 'ChromatinAssay' objects refer to the [Signac - getting started](https://stuartlab.org/signac/articles/pbmc_multiomic) vignette.
-
-```{bash, eval=FALSE, echo=TRUE}
-mkdir -p data
-
-wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_filtered_feature_bc_matrix.h5
-wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz
-wget -P data/ https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_10k/pbmc_granulocyte_sorted_10k_atac_fragments.tsv.gz.tbi
-```
 
 ```{r,warning=F,collapse =T,message =F}
 #Before you begin, download and save the input data to the 'data/' folder

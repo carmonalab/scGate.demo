@@ -5,6 +5,12 @@
 plots/
 input/
 renv/
-docs/scGate.basic.usage_files/
+docs/*_files/
 scGate.demo_cache/
+scGate.Rcheck/
 scGateDB/
+*_cache/
+scGate_models-*/
+*.rds
+*gz
+data/
